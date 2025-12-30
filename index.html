@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creative Mouse Particle Effect</title>
+
+<style>
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+    }
+
+    body{
+        font-family: Arial, Helvetica, sans-serif;
+        background: linear-gradient(120deg, #1d2671, #c33764);
+        height:100vh;
+        overflow:hidden;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+    }
+
+    canvas{
+        position:fixed;
+        top:0;
+        left:0;
+    }
+
+    .panel{
+        position:relative;
+        z-index:10;
+        background: rgba(255,255,255,0.12);
+        padding:30px 40px;
+        border-radius:18px;
+        text-align:center;
+        backdrop-filter: blur(8px);
+        color:#fff;
+    }
+
+    h2{
+        margin-bottom:15px;
+        font-size:28px;
+    }
+
+    button{
+        border:none;
+        padding:12px 25px;
+        border-radius:30px;
+        margin:8px;
+        cursor:pointer;
+        font-size:15px;
+        background:#fff;
+        color:#1d2671;
+        transition:0.3s;
+    }
+
+    button:hover{
+        transform:scale(1.05);
+    }
+
+    input[type="color"]{
+        width:50px;
+        height:40px;
+        border:none;
+        border-radius:8px;
+        cursor:pointer;
+        margin-top:10px;
+    }
+
+    p{
+        margin-top:12px;
+        font-size:15px;
+    }
+</style>
+</head>
+
+<body>
+
+<canvas id="playground"></canvas>
+
+<div class="panel">
+    <h2>✨ Creative Particle Playground</h2>
+
+    <button onclick="randomizeColor()">Random Color</button>
+    <button onclick="resetCanvas()">Clear</button>
+    <button onclick="switchEffect()">Enable / Disable</button>
+
+    <br>
+    <input type="color" id="picker" value="#ffffff">
+
+    <p>Move mouse or click to create effects</p>
+</div>
+
+<script>
+    const canvas = document.getElementById("playground");
+    const ctx = canvas.getContext("2d");
+    const picker = document.getElementById("picker");
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let dots = [];
+    let active = true;
+    let dotColor = "#ffffff";
+
+    class Dot{
+        constructor(x,y){
+            this.x = x;
+            this.y = y;
+            this.radius = Math.random()*4 + 2;
+            this.dx = Math.random()*2 - 1;
+            this.dy = Math.random()*2 - 1;
+            this.life = 100;
+        }
+
+        draw(){
+            ctx.beginPath();
+            ctx.arc(this.x,this.y,this.radius,0,Math.PI*2);
+            ctx.fillStyle = dotColor;
+            ctx.fill();
+        }
+
+        update(){
+            this.x += this.dx;
+            this.y += this.dy;
+            this.life--;
+            this.radius *= 0.98;
+        }
+    }
+
+    function animate(){
+        ctx.fillStyle = "rgba(29,38,113,0.08)";
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+
+        dots.forEach((d,i)=>{
+            d.update();
+            d.draw();
+            if(d.life<=0){
+                dots.splice(i,1);
+            }
+        });
+
+        requestAnimationFrame(animate);
+    }
+
+    canvas.addEventListener("mousemove",(e)=>{
+        if(active){
+            for(let i=0;i<4;i++){
+                dots.push(new Dot(e.clientX,e.clientY));
+            }
+        }
+    });
+
+    canvas.addEventListener("click",(e)=>{
+        for(let i=0;i<25;i++){
+            dots.push(new Dot(e.clientX,e.clientY));
+        }
+    });
+
+    picker.addEventListener("input",()=>{
+        dotColor = picker.value;
+    });
+
+    function randomizeColor(){
+        const colors = ["#ff7675","#55efc4","#74b9ff","#ffeaa7","#fd79a8","#a29bfe"];
+        dotColor = colors[Math.floor(Math.random()*colors.length)];
+        picker.value = dotColor;
+    }
+
+    function resetCanvas(){
+        dots = [];
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+    }
+
+    function switchEffect(){
+        active = !active;
+    }
+
+    window.addEventListener("resize",()=>{
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    });
+
+    animate();
+</script>
+
+</body>
+</html>
